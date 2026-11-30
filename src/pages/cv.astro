@@ -29,14 +29,14 @@ const entryGroups: [string, string, CvEntry[]][] = [
     <div class="cols">
       <form class="picker" data-reveal>
         <fieldset>
-          <legend class="label">Header</legend>
+          <legend class="label"><label class="set"><input type="checkbox" checked data-set aria-label="All of Header" />Header</label></legend>
           {cv.contacts.map((c) => (
             <label class="opt"><input type="checkbox" checked data-group="contacts" value={c.id} /><span>{c.label}<em>{c.value}</em></span></label>
           ))}
         </fieldset>
 
         <fieldset>
-          <legend class="label">Sections</legend>
+          <legend class="label"><label class="set"><input type="checkbox" checked data-set aria-label="All of Sections" />Sections</label></legend>
           <label class="opt"><input type="checkbox" checked data-group="flag" value="summary" /><span>Summary</span></label>
           <div class="field" data-summary-field>
             <textarea data-summary rows="7" aria-label="Summary text">{cv.summary}</textarea>
@@ -48,7 +48,7 @@ const entryGroups: [string, string, CvEntry[]][] = [
 
         {entryGroups.filter(([, , list]) => list.length).map(([group, title, list]) => (
           <fieldset>
-            <legend class="label">{title}</legend>
+            <legend class="label"><label class="set"><input type="checkbox" checked data-set aria-label={`All of ${title}`} />{title}</label></legend>
             {list.map((entry) => (
               <div class="entry">
                 <label class="opt opt--entry">
@@ -106,7 +106,10 @@ const entryGroups: [string, string, CvEntry[]][] = [
     if (!root || !data) return;
     const cv = JSON.parse(data.textContent ?? '{}') as CvModel;
     const preview = root.querySelector<HTMLElement>('[data-preview]')!;
-    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type=checkbox]:not([data-set])'));
+    const sets = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-set]'));
+    const inSet = (set: HTMLInputElement) => Array.from(set.closest('fieldset')!.querySelectorAll<HTMLInputElement>('input[type=checkbox]:not([data-set])'));
+    const bulletsOf = (entryBox: HTMLInputElement) => Array.from(entryBox.closest('.entry')!.querySelectorAll<HTMLInputElement>('[data-group=bullet]'));
     const key = (box: HTMLInputElement) => `${box.dataset.group}:${box.dataset.entry ?? ''}:${box.value}`;
 
     // Remember what was unticked, so content added later starts ticked.
@@ -164,8 +167,19 @@ const entryGroups: [string, string, CvEntry[]][] = [
         ${section('EDUCATION', entries(m.education))}`;
       summaryReset.hidden = summary.value === cv.summary;
       summary.disabled = !read().summary;
+      // Parents show a dash when only some of what is inside them is ticked.
       for (const entry of root.querySelectorAll<HTMLElement>('.entry')) {
-        entry.classList.toggle('is-off', !entry.querySelector<HTMLInputElement>('.opt--entry input')!.checked);
+        const box = entry.querySelector<HTMLInputElement>('.opt--entry input')!;
+        const bullets = bulletsOf(box);
+        const on = bullets.filter((b) => b.checked).length;
+        box.indeterminate = box.checked && on > 0 && on < bullets.length;
+        entry.classList.toggle('is-off', !box.checked);
+      }
+      for (const set of sets) {
+        const inner = inSet(set);
+        const on = inner.filter((b) => b.checked && !b.indeterminate).length;
+        set.checked = on === inner.length;
+        set.indeterminate = !set.checked && inner.some((b) => b.checked);
       }
       try {
         localStorage.setItem(STORE, JSON.stringify(boxes.filter((b) => !b.checked).map(key)));
@@ -174,8 +188,22 @@ const entryGroups: [string, string, CvEntry[]][] = [
       } catch { /* ignore */ }
     };
 
-    root.addEventListener('change', draw);
-    root.addEventListener('input', draw);
+    // Ticking a parent ticks everything under it; a bullet ticks its entry back on.
+    const onEdit = (e: Event) => {
+      const box = e.target as HTMLInputElement;
+      if (box.type === 'checkbox') {
+        if (box.dataset.set !== undefined) inSet(box).forEach((b) => (b.checked = box.checked));
+        else if (box.closest('.opt--entry')) bulletsOf(box).forEach((b) => (b.checked = box.checked));
+        else if (box.dataset.group === 'bullet') {
+          const entry = box.closest('.entry')!.querySelector<HTMLInputElement>('.opt--entry input')!;
+          entry.checked = bulletsOf(entry).some((b) => b.checked);
+        }
+      }
+      draw();
+    };
+    // Checkboxes fire input before change; handle both so the cascade runs before any redraw.
+    root.addEventListener('input', onEdit);
+    root.addEventListener('change', onEdit);
     summaryReset.addEventListener('click', () => { summary.value = cv.summary; draw(); });
     const setAll = (value: boolean) => { boxes.forEach((b) => (b.checked = value)); draw(); };
 
@@ -230,7 +258,7 @@ const entryGroups: [string, string, CvEntry[]][] = [
   .opt--entry { font-weight: 600; }
   .opt--bullet { font-size: 0.9rem; color: var(--muted); padding-block: 5px; }
   .bullets { padding-left: 30px; margin-bottom: 10px; transition: opacity 0.3s; }
-  .entry.is-off .bullets { opacity: 0.35; pointer-events: none; }
+  .entry.is-off .bullets { opacity: 0.45; }
   input[type='checkbox'] {
     appearance: none; width: 18px; height: 18px; margin: 2px 0 0; border: 1px solid var(--muted); background: transparent;
     display: grid; place-items: center; cursor: pointer; transition: background 0.2s, border-color 0.2s;
@@ -238,6 +266,10 @@ const entryGroups: [string, string, CvEntry[]][] = [
   input[type='checkbox']::after { content: ''; width: 8px; height: 8px; background: var(--ink); transform: scale(0); transition: transform 0.25s var(--ease); }
   input[type='checkbox']:checked { background: var(--accent); border-color: var(--accent); }
   input[type='checkbox']:checked::after { transform: scale(1); }
+  input[type='checkbox']:indeterminate { background: var(--accent); border-color: var(--accent); }
+  input[type='checkbox']:indeterminate::after { height: 2px; width: 9px; transform: scale(1); }
+  .set { display: inline-flex; gap: 10px; align-items: center; cursor: pointer; }
+  .set input { margin: 0; }
   .field { display: grid; gap: 8px; padding: 4px 0 10px 30px; justify-items: start; }
   .field textarea:disabled { opacity: 0.35; }
   .field input, .field textarea {
