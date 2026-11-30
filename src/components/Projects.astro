@@ -2,68 +2,137 @@
 import { render } from 'astro:content';
 import Icon from './Icon.astro';
 import SectionHead from './SectionHead.astro';
+import Shape from './Shape.astro';
 import { getSite } from '../lib/site';
 const { projects } = await getSite();
 const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const items = await Promise.all(projects.map(async (p) => ({ p, Content: (await render(p)).Content })));
 ---
 <section class="section wrap" id="projects">
-  <SectionHead index="04" label="Projects" title="Things I built" />
+  <SectionHead index="04" label="Projects" title="Things I built" note="they're live. try them right here" />
   <div class="stack">
     {items.map(({ p, Content }, i) => (
-      <article class="card" data-tilt data-reveal>
-        <header class="top">
-          <p class="label">{String(i + 1).padStart(2, '0')} / {p.data.year}</p>
-          {p.data.url && <p class="label host">{host(p.data.url)}</p>}
-        </header>
-        <h3 class="display name">{p.data.name}</h3>
-        <div class="cols">
-          <div class="copy">
-            <p class="tagline">{p.data.tagline}</p>
-            <div class="prose"><Content /></div>
+      <article class:list={['project', i % 2 && 'flip']} style={`--bg: ${p.data.color}; --hi: ${p.data.highlight}`} data-reveal>
+        <div class="label-card" data-tilt>
+          <header class="row top">
+            <span class="mono">*Product ++ No.{String(i + 1).padStart(2, '0')} ++ {p.data.year}</span>
+            {p.data.url && <span class="mono">{host(p.data.url)}</span>}
+          </header>
+          <h3 class="name"><span>{p.data.name}</span></h3>
+          <div class="grid">
+            <p class="cell tagline">{p.data.tagline}</p>
+            <div class="cell stack-cell">
+              <span class="mono dim">Built with</span>
+              <ul class="chips">{p.data.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+            </div>
+            <div class="cell prose"><Content /></div>
           </div>
-          <div class="aside">
-            <ul class="chips">{p.data.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+          <footer class="row bottom">
             <div class="links">
               {p.data.url && (
-                <a class="btn btn--solid" href={p.data.url} target="_blank" rel="noopener" data-magnetic data-cursor="Open">
+                <a class="btn btn--hi" href={p.data.url} target="_blank" rel="noopener" data-magnetic data-cursor="Open">
                   Visit live <Icon name="arrow-up-right" size={14} />
                 </a>
               )}
               {p.data.repo && (
-                <a class="btn" href={p.data.repo} target="_blank" rel="noopener"><Icon name="si:github" size={14} />Source</a>
+                <a class="btn btn--ghost" href={p.data.repo} target="_blank" rel="noopener"><Icon name="si:github" size={14} />Source</a>
               )}
             </div>
-          </div>
+            <span class="barcode" aria-hidden="true"></span>
+          </footer>
         </div>
+
+        {p.data.url && (
+          <div class="device" data-peek>
+            <Shape name={i % 2 ? 'flower' : 'star'} class="device-deco" />
+            <div class="phone">
+              <span class="notch" aria-hidden="true"></span>
+              <div class="screen">
+                <button class="peek" type="button" data-peek-load={p.data.url} data-cursor="Try it" aria-label={`Load ${p.data.name} here`}>
+                  <span class="peek-name">{p.data.name}</span>
+                  <span class="hand peek-hint">tap to try it<br />without leaving</span>
+                  <span class="peek-icon"><Icon name="play" size={22} /></span>
+                </button>
+              </div>
+            </div>
+            <p class="hand device-note">a real, working copy ↑</p>
+          </div>
+        )}
       </article>
     ))}
   </div>
 </section>
 
 <style>
-  .stack { display: grid; gap: 24px; }
-  .card {
-    background:
-      radial-gradient(480px circle at var(--px, 80%) var(--py, 0%), rgb(255 77 20 / 0.16), transparent 70%),
-      var(--surface);
-    border: 1px solid var(--line);
-    padding: clamp(20px, 3.5vw, 48px);
-    display: grid; gap: clamp(20px, 3vw, 40px);
+  .stack { display: grid; gap: clamp(56px, 8vw, 120px); }
+  .project { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .project.flip .label-card { order: 2; }
+
+  .label-card {
+    background: var(--bg); color: var(--hi);
+    border-radius: 14px; padding: clamp(16px, 2.4vw, 28px);
+    display: grid; gap: clamp(14px, 2vw, 22px);
+    box-shadow: 12px 14px 0 var(--ink); outline: 2.5px solid var(--ink);
     will-change: transform;
   }
-  .top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .name { font-size: clamp(3.2rem, 13vw, 12rem); color: var(--accent); }
-  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 5vw, 80px); }
-  .tagline { font-size: clamp(1.2rem, 2vw, 1.75rem); line-height: 1.25; font-weight: 500; margin-bottom: 16px; }
-  .prose { color: var(--muted); max-width: 60ch; }
-  .prose :global(ul) { margin-top: 14px; display: grid; gap: 8px; }
-  .prose :global(li) { padding-left: 18px; position: relative; }
-  .prose :global(li)::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 8px; height: 1px; background: var(--accent); }
-  .aside { display: grid; gap: 28px; align-content: space-between; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mono { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .dim { opacity: 0.7; }
+  .name {
+    font-family: var(--mono); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(2.6rem, 8vw, 7.4rem); line-height: 0.95; letter-spacing: -0.04em;
+    border: 2.5px solid var(--hi); border-radius: 10px; padding: 0.12em 0.2em 0.16em;
+  }
+  .name span { display: inline-block; transition: transform 0.6s var(--bounce); }
+  .label-card:hover .name span { transform: skewX(-8deg) translateX(0.08em); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--hi); border-radius: 10px; overflow: hidden; }
+  .cell { padding: clamp(14px, 1.8vw, 20px); }
+  .tagline { font-size: clamp(1.1rem, 1.8vw, 1.5rem); font-weight: 700; line-height: 1.2; border-right: 2px solid var(--hi); }
+  .stack-cell { display: grid; gap: 10px; align-content: start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip:hover { background: var(--hi); color: var(--bg); }
+  .prose { grid-column: 1 / -1; border-top: 2px solid var(--hi); font-size: 0.98rem; opacity: 0.92; }
+  .prose :global(ul) { margin-top: 12px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .prose :global(li) { padding-left: 22px; position: relative; }
+  .prose :global(li)::before { content: '++'; position: absolute; left: 0; font-family: var(--mono); font-weight: 700; font-size: 0.8em; top: 0.15em; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; }
-  .links :global(svg[viewBox]) { flex: none; }
-  .links .btn :global(svg) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .btn--hi { background: var(--hi); color: var(--bg); border-color: var(--hi); box-shadow: 4px 4px 0 rgb(0 0 0 / 0.5); }
+  .btn--ghost { background: transparent; color: var(--hi); border-color: var(--hi); box-shadow: 4px 4px 0 rgb(0 0 0 / 0.5); }
+  .btn--hi:hover, .btn--ghost:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); box-shadow: 6px 6px 0 rgb(0 0 0 / 0.5); }
+
+  .device { position: relative; display: grid; justify-items: center; gap: 14px; }
+  .device-deco { position: absolute; width: 38%; right: 2%; top: -6%; color: var(--hi); z-index: 0; filter: drop-shadow(3px 3px 0 var(--ink)); animation: wobble 8s ease-in-out infinite; }
+  @keyframes wobble { 50% { transform: rotate(25deg) scale(1.08); } }
+  .phone {
+    position: relative; z-index: 1;
+    width: min(100%, 320px); aspect-ratio: 9 / 18.5;
+    background: var(--ink); border-radius: 42px; padding: 12px;
+    box-shadow: 10px 12px 0 rgb(22 19 16 / 0.25);
+    transform: rotate(3deg); transition: transform 0.6s var(--bounce);
+  }
+  .project.flip .phone { transform: rotate(-3deg); }
+  .device:hover .phone { transform: rotate(0deg) translateY(-6px); }
+  .notch { position: absolute; z-index: 2; left: 50%; top: 18px; translate: -50% 0; width: 84px; height: 22px; border-radius: 99px; background: var(--ink); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: var(--bg); }
+  .screen :global(iframe) { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+  .peek {
+    position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 18px; text-align: center;
+    color: var(--hi); padding: 24px;
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--hi) 22%, transparent), transparent 55%),
+      var(--bg);
+  }
+  .peek-name { font-family: var(--mono); font-weight: 700; text-transform: uppercase; font-size: 1.6rem; line-height: 1; letter-spacing: -0.03em; }
+  .peek-hint { font-size: 1.3rem; opacity: 0.85; }
+  .peek-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--hi); color: var(--bg); transition: transform 0.4s var(--bounce); }
+  .peek:hover .peek-icon { transform: scale(1.15) rotate(-8deg); }
+  .device-note { font-size: 1.25rem; color: var(--muted); transform: rotate(-2deg); }
+
+  @media (max-width: 900px) {
+    .project { grid-template-columns: 1fr; }
+    .project.flip .label-card { order: 0; }
+    .grid { grid-template-columns: 1fr; }
+    .tagline { border-right: 0; border-bottom: 2px solid var(--hi); }
+    .phone { width: min(66%, 270px); }
+  }
 </style>

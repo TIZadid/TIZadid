@@ -5,6 +5,7 @@ name: Business name
 role: Founder
 # logo: /logos/your-logo.webp   # optional; put the file in public/logos/
 url: https://example.com
+instagram: ""        # optional Instagram link
 status: Active          # e.g. Active, Building, Paused
 blurb: One sentence on what it is.   # optional
 order: 1                # lower numbers show first

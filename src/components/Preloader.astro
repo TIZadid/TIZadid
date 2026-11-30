@@ -1,7 +1,16 @@
+---
+import Shape from './Shape.astro';
+---
 <div class="preloader" aria-hidden="true">
-  <span class="label">TIZadid / loading</span>
-  <span class="display count" data-preload-count>000</span>
-  <span class="bar"><i data-preload-bar></i></span>
+  <span class="label">TIZadid / warming up</span>
+  <div class="center">
+    <Shape name="spiral" class="pre-spiral" />
+    <span class="display count" data-preload-count>000</span>
+  </div>
+  <div class="foot">
+    <span class="marker note">hold tight…</span>
+    <span class="bar"><i data-preload-bar></i></span>
+  </div>
 </div>
 
 <style>
@@ -10,10 +19,16 @@
     position: fixed; inset: 0; z-index: 200;
     background: var(--bg);
     padding: var(--gutter);
-    grid-template-rows: auto 1fr auto; align-items: end;
+    grid-template-rows: auto 1fr auto;
   }
   :global(html.js.loading) .preloader { display: grid; }
-  .count { font-size: clamp(6rem, 28vw, 24rem); color: var(--accent); justify-self: end; }
-  .bar { display: block; height: 2px; background: var(--line); }
-  .bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  .center { display: grid; place-items: center; }
+  .center > * { grid-area: 1 / 1; }
+  .pre-spiral { width: min(60vw, 52svh); color: var(--mustard); animation: spin 2.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(-360deg); } }
+  .count { font-size: clamp(4rem, 18vw, 14rem); color: var(--red); z-index: 1; text-shadow: 6px 6px 0 var(--ink); }
+  .foot { display: grid; gap: 12px; }
+  .note { font-size: 1.8rem; transform: rotate(-3deg); justify-self: start; }
+  .bar { display: block; height: 10px; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
 </style>

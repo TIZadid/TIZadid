@@ -5,6 +5,8 @@ url: https://khelbinaki.zlabz.workers.dev
 repo: https://github.com/TIZadid/khelbinaki
 stack: [React, Vite, Hono, Cloudflare Workers, D1]
 year: "2026"
+color: "#03110b"
+highlight: "#a8e23a"
 order: 1
 ---
 

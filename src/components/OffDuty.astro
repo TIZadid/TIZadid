@@ -1,24 +1,28 @@
 ---
 import { render } from 'astro:content';
 import Icon from './Icon.astro';
+import Shape from './Shape.astro';
 import SectionHead from './SectionHead.astro';
 import { getSite } from '../lib/site';
 const { hobbies } = await getSite();
 const items = await Promise.all(hobbies.map(async (h) => ({ h, Content: (await render(h)).Content })));
 const numeric = (value: string) => /^\d+$/.test(value);
+const tilts = [-4, 3, -2.5];
 ---
 <section class="section wrap" id="off-duty">
-  <SectionHead index="05" label="Off duty" title="Away from the keyboard" />
-  <div class="strips">
+  <SectionHead index="05" label="Off duty" title="Away from the keyboard" note="go on, toss them around" />
+  <div class="board" data-board-bounds>
+    <Shape name="squiggle" class="board-squiggle" data-draw />
     {items.map(({ h, Content }, i) => (
-      <article class={`strip strip--${i % 3}`} data-reveal>
+      <article class:list={['note', `note--${i % 3}`]} data-reveal data-drag-card style={`--r0: ${tilts[i % 3]}deg`}>
+        <span class="tape" aria-hidden="true"></span>
         <header class="top">
-          <p class="label">{String(i + 1).padStart(2, '0')} — {h.data.kicker}</p>
-          <Icon name={h.data.icon} size={20} />
+          <p class="label">{String(i + 1).padStart(2, '0')} · {h.data.kicker}</p>
+          <span class="icon"><Icon name={h.data.icon} size={20} /></span>
         </header>
-        <p class="display stat">
-          {numeric(h.data.stat) ? <span data-count={h.data.stat}>{h.data.stat}</span> : <span>{h.data.stat}</span>}
-          <span class="unit">{h.data.unit}</span>
+        <p class="stat">
+          {numeric(h.data.stat) ? <span class="display big" data-count={h.data.stat}>{h.data.stat}</span> : <span class="display big word">{h.data.stat}</span>}
+          <span class="marker unit">{h.data.unit}</span>
         </p>
         <div class="body">
           <h3 class="display title">{h.data.title}</h3>
@@ -26,16 +30,15 @@ const numeric = (value: string) => /^\d+$/.test(value);
         </div>
         <footer class="bottom">
           {h.data.url && (
-            <a class="btn" href={h.data.url} target="_blank" rel="noopener" data-magnetic>
+            <a class="btn" href={h.data.url} target="_blank" rel="noopener">
               {h.data.urlLabel} <Icon name="arrow-up-right" size={14} />
             </a>
           )}
           {h.data.certificate && (
-            <a class="btn" href={h.data.certificate} target="_blank" rel="noopener" data-magnetic>
+            <a class="btn" href={h.data.certificate} target="_blank" rel="noopener">
               <Icon name="file-text" size={14} />View certificate
             </a>
           )}
-          <span class="barcode" aria-hidden="true"></span>
         </footer>
       </article>
     ))}
@@ -43,35 +46,47 @@ const numeric = (value: string) => /^\d+$/.test(value);
 </section>
 
 <style>
-  .strips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .strip {
-    --fg: var(--text); --sub: var(--muted);
-    min-height: clamp(460px, 56vw, 720px);
-    display: grid; grid-template-rows: auto 1fr auto auto; gap: 24px;
-    padding: clamp(18px, 2vw, 28px);
-    background: var(--surface); color: var(--fg);
-    border: 1px solid var(--line);
-    transition: transform 0.6s var(--ease);
+  .board { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 40px); padding-block: 20px; }
+  .board-squiggle { position: absolute; width: 60%; left: 20%; top: 46%; color: var(--mustard); z-index: 0; pointer-events: none; }
+  .note {
+    --fg: var(--ink); --sub: var(--muted); --card: var(--surface);
+    position: relative; z-index: 1;
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: 22px;
+    padding: clamp(22px, 2.4vw, 32px) clamp(18px, 2vw, 28px);
+    background: var(--card); color: var(--fg);
+    border: 2.5px solid var(--ink); border-radius: 6px;
+    box-shadow: 8px 10px 0 rgb(22 19 16 / 0.85);
+    transform: rotate(var(--r0));
+    touch-action: pan-y;
   }
-  .strip:hover { transform: translateY(-10px); }
-  .strip--0 { --fg: var(--ink); --sub: rgb(19 19 20 / 0.7); background: var(--accent); border-color: var(--accent); }
-  .strip--2 { --fg: var(--ink); --sub: rgb(19 19 20 / 0.65); background: var(--paper); border-color: var(--paper); }
-  .strip :global(.label), .prose { color: var(--sub); }
+  .note--0 { --card: var(--red); --fg: var(--cream); --sub: rgb(251 243 213 / 0.8); }
+  .note--1 { --card: var(--cream); }
+  .note--2 { --card: var(--navy); --fg: var(--cream); --sub: rgb(251 243 213 / 0.75); }
+  .tape {
+    position: absolute; left: 50%; top: -16px; width: 120px; height: 30px; translate: -50% 0; rotate: 3deg;
+    background: rgb(242 168 29 / 0.82);
+    clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%);
+  }
+  .note--1 .tape { background: rgb(232 65 42 / 0.7); rotate: -4deg; }
+  .note :global(.label), .prose { color: var(--sub); }
   .top { display: flex; justify-content: space-between; align-items: center; }
-  .top :global(svg) { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .stat { font-size: clamp(5rem, 13vw, 13rem); font-weight: 900; align-self: start; display: grid; }
-  .strip--1 .stat { color: var(--accent); }
-  .unit { font-size: 0.26em; letter-spacing: 0; margin-top: 0.2em; }
-  .title { font-size: clamp(1.6rem, 2.6vw, 2.6rem); margin-bottom: 10px; }
-  .prose { max-width: 36ch; }
-  .bottom { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: space-between; }
-  .bottom .barcode { margin-left: auto; }
-  .strip--0 .btn::before, .strip--2 .btn::before { background: var(--ink); }
-  .strip--0 .btn:hover, .strip--2 .btn:hover { color: var(--paper); border-color: var(--ink); }
-  .bottom .btn :global(svg) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 2px solid currentColor; }
+  .stat { display: grid; justify-items: start; }
+  .big { font-size: clamp(4.4rem, 9vw, 8.5rem); line-height: 0.85; font-variant-numeric: tabular-nums; }
+  .word { font-size: clamp(3rem, 5.6vw, 5.4rem); }
+  .unit { font-size: clamp(1.3rem, 2vw, 1.8rem); color: var(--mustard); transform: rotate(-4deg); margin-top: 6px; }
+  .note--1 .unit { color: var(--red); }
+  .title { font-size: clamp(1.4rem, 2.2vw, 2rem); margin-bottom: 8px; }
+  .prose { max-width: 38ch; font-size: 0.98rem; }
+  .bottom { display: flex; flex-wrap: wrap; gap: 12px; }
+  .note--0 .btn, .note--2 .btn { box-shadow: 4px 4px 0 var(--ink); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .note { cursor: grab; transition: box-shadow 0.3s var(--bounce); }
+    .note:hover { box-shadow: 12px 16px 0 rgb(22 19 16 / 0.85); }
+  }
   @media (max-width: 900px) {
-    .strips { grid-template-columns: 1fr; }
-    .strip { min-height: 0; }
-    .stat { font-size: clamp(5rem, 30vw, 10rem); }
+    .board { grid-template-columns: 1fr; gap: 36px; }
+    .board-squiggle { display: none; }
   }
 </style>

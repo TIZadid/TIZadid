@@ -1,4 +1,5 @@
 ---
+import Shape from './Shape.astro';
 const links = [
   ['Work', '/#work'],
   ['Ventures', '/#ventures'],
@@ -6,64 +7,89 @@ const links = [
   ['Off duty', '/#off-duty'],
   ['CV', '/cv'],
 ];
+const tones = ['red', 'mustard', 'navy', 'maroon', 'ink'];
 ---
 <header class="nav" data-nav>
-  <a class="mark" href="/" aria-label="TIZadid, home" data-magnetic>TIZ</a>
+  <a class="mark" href="/" aria-label="TIZadid, home" data-magnetic>
+    <span>TIZ</span>
+  </a>
   <nav class="links" aria-label="Main">
-    {links.map(([name, href]) => <a class="label link" href={href}>{name}</a>)}
+    {links.map(([name, href]) => (
+      <a class="link" href={href}>
+        {name}
+        <Shape name="underline" class="link-line" />
+      </a>
+    ))}
   </nav>
-  <p class="label clock">Dhaka <span data-clock>--:--</span></p>
-  <button class="label toggle" data-menu-toggle aria-expanded="false" aria-controls="menu">Menu</button>
+  <p class="label clock"><span class="dot" aria-hidden="true"></span>Dhaka <span data-clock>--:--</span></p>
+  <button class="toggle" data-menu-toggle aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 
 <div class="menu" id="menu" data-menu>
+  <Shape name="spiral" class="menu-spiral" />
   <nav aria-label="Mobile">
     {links.map(([name, href], i) => (
-      <a class="display" href={href} data-menu-link><span class="label">0{i + 1}</span>{name}</a>
+      <a class="display" href={href} data-menu-link style={`--tone: var(--${tones[i]})`}><span class="label">0{i + 1}</span>{name}</a>
     ))}
   </nav>
+  <p class="marker menu-note">where to?</p>
 </div>
 
 <style>
   .nav {
-    position: fixed; inset: 0 0 auto 0; z-index: 60;
-    display: flex; align-items: center; gap: 32px;
-    padding: 18px var(--gutter);
+    position: fixed; inset: 14px var(--gutter) auto; z-index: 60;
+    display: flex; align-items: center; gap: 24px;
+    padding: 8px 10px 8px 8px;
+    background: rgb(245 241 232 / 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 2px solid var(--ink); border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--ink);
     transition: transform 0.6s var(--ease);
   }
-  .nav:global(.is-hidden) { transform: translateY(-110%); }
+  .nav:global(.is-hidden) { transform: translateY(-160%); }
   .mark {
-    display: grid; place-items: end start;
-    width: 46px; height: 46px; padding: 5px 6px;
-    background: var(--accent); color: var(--ink);
-    font-stretch: 62%; font-weight: 900; font-size: 1.05rem; line-height: 1; letter-spacing: -0.01em;
+    display: grid; place-items: center;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--red); color: var(--cream);
+    font-family: var(--display); font-weight: 900; font-size: 0.82rem; letter-spacing: -0.04em;
+    transition: transform 0.5s var(--bounce), background 0.3s;
   }
-  .links { display: flex; gap: 28px; margin-left: auto; }
-  .link { color: var(--text); position: relative; padding-block: 6px; }
-  .link::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-    background: var(--accent); transform: scaleX(0); transform-origin: right;
-    transition: transform 0.5s var(--ease);
+  .mark:hover { transform: rotate(-20deg); background: var(--ink); }
+  .links { display: flex; gap: 6px; margin-left: auto; }
+  .link {
+    position: relative; padding: 10px 14px;
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
   }
-  .link:hover::after, .link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
-  .clock { min-width: 12ch; text-align: right; font-variant-numeric: tabular-nums; }
-  .toggle { display: none; color: var(--text); margin-left: auto; padding: 12px 0; }
+  .link-line { position: absolute; left: 10px; right: 10px; bottom: 2px; width: calc(100% - 20px); height: 10px; color: var(--red); }
+  .link-line :global(path) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.5s var(--ease); }
+  .link:hover .link-line :global(path), .link:focus-visible .link-line :global(path) { stroke-dashoffset: 0; }
+  .clock { display: inline-flex; align-items: center; gap: 8px; min-width: 15ch; justify-content: flex-end; padding-right: 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #2fae5b; box-shadow: 0 0 0 0 rgb(47 174 91 / 0.6); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgb(47 174 91 / 0); } 100% { box-shadow: 0 0 0 0 rgb(47 174 91 / 0); } }
+  .toggle {
+    display: none; margin-left: auto; padding: 10px 18px; border-radius: 999px;
+    background: var(--ink); color: var(--cream);
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+  }
 
   .menu {
     position: fixed; inset: 0; z-index: 55;
-    background: var(--accent); color: var(--ink);
+    background: var(--mustard); color: var(--ink);
     display: grid; align-items: end;
-    padding: 96px var(--gutter) 40px;
-    clip-path: inset(0 0 100% 0);
+    padding: 110px var(--gutter) 48px;
+    clip-path: circle(0% at calc(100% - 60px) 40px);
     visibility: hidden;
     transition: clip-path 0.7s var(--ease), visibility 0s 0.7s;
+    overflow: hidden;
   }
-  .menu:global(.is-open) { clip-path: inset(0); visibility: visible; transition: clip-path 0.7s var(--ease); }
-  .menu nav { display: grid; gap: 6px; }
-  .menu a { font-size: clamp(3rem, 17vw, 6rem); display: flex; align-items: baseline; gap: 14px; }
+  .menu:global(.is-open) { clip-path: circle(150% at calc(100% - 60px) 40px); visibility: visible; transition: clip-path 0.8s var(--ease); }
+  .menu-spiral { position: absolute; width: 70vw; right: -20vw; top: 6vh; color: var(--red); opacity: 0.35; }
+  .menu nav { display: grid; gap: 4px; position: relative; }
+  .menu a { font-size: clamp(2.6rem, 13vw, 5rem); display: flex; align-items: baseline; gap: 14px; transition: color 0.2s, transform 0.3s var(--bounce); }
+  .menu a:hover, .menu a:active { color: var(--tone); transform: translateX(10px) rotate(-2deg); }
   .menu .label { color: var(--ink); }
+  .menu-note { position: absolute; top: 120px; left: var(--gutter); font-size: 2rem; transform: rotate(-6deg); }
 
-  @media (max-width: 760px) {
+  @media (max-width: 860px) {
     .links, .clock { display: none; }
     .toggle { display: block; }
   }

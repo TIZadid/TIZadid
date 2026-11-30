@@ -63,6 +63,7 @@ export const collections = {
       role: z.string().optional(),
       logo: link,
       url: link,
+      instagram: link,
       status: z.string().optional(),
       blurb: z.string().optional(),
       order: z.number().default(99),
@@ -93,6 +94,9 @@ export const collections = {
       repo: link,
       stack: z.array(z.string()).default([]),
       year: z.coerce.string().default(''),
+      // Card colours on the home page: the product's own background and highlight.
+      color: z.string().default('#e8412a'),
+      highlight: z.string().default('#fbf3d5'),
       order: z.number().default(99),
     }),
   }),

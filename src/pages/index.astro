@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
 import About from '../components/About.astro';
 import Experience from '../components/Experience.astro';
 import Businesses from '../components/Businesses.astro';
@@ -11,6 +12,7 @@ const { profile } = await getSite();
 ---
 <Base title={`${profile.data.name} — ${profile.data.title}`} description={profile.data.tagline}>
   <Hero />
+  <Ticker />
   <About />
   <Experience />
   <Businesses />

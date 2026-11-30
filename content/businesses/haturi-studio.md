@@ -1,7 +1,8 @@
 ---
 name: Haturi Studio
 logo: /logos/haturi-studio.webp
-url: https://www.instagram.com/haturistudio
+url: https://haturi-studio.zlabz.workers.dev
+instagram: https://www.instagram.com/haturistudio
 status: Dhaka, Bangladesh
 blurb: Minimal wooden display pieces, handmade in Dhaka.
 role: Founder

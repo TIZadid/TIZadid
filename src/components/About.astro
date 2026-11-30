@@ -1,46 +1,148 @@
 ---
 import SectionHead from './SectionHead.astro';
+import Shape from './Shape.astro';
 import { getSite } from '../lib/site';
-const { profile, skills } = await getSite();
+const { profile, skills, projects } = await getSite();
+const p = profile.data;
+const groups = [
+  ...skills.data.groups,
+  ...(skills.data.soft.length ? [{ label: 'Also', items: skills.data.soft }] : []),
+];
+const tones = ['red', 'mustard', 'navy', 'maroon', 'ink', 'cream'];
 ---
 <section class="section wrap" id="profile">
-  <SectionHead index="01" label="Profile" title="Backend, mostly." />
+  <SectionHead index="01" label="Profile" title="Backend, mostly." note="(and a few side quests)" />
+
   <div class="cols">
-    <p class="summary" data-scrub>{(profile.data.about ?? profile.body ?? '').trim()}</p>
-    <div class="side">
-      <ul class="skills">
-        {skills.data.groups.map((group) => (
-          <li data-reveal>
-            <span class="label">{group.label}</span>
-            <span class="items">{group.items.join(' · ')}</span>
-          </li>
-        ))}
-        {skills.data.soft.length > 0 && (
-          <li data-reveal>
-            <span class="label">Also</span>
-            <span class="items">{skills.data.soft.join(' · ')}</span>
-          </li>
-        )}
-      </ul>
+    <p class="summary" data-scrub>{(p.about ?? profile.body ?? '').trim()}</p>
+
+    <aside class="card" data-reveal style="--r0: 3deg">
+      <span class="tape" aria-hidden="true"></span>
+      <div class="card-head">
+        <p class="display">Field<br />notes</p>
+        <span class="barcode" aria-hidden="true"></span>
+      </div>
+      <dl>
+        <div><dt class="label">Name</dt><dd>{p.name}</dd></div>
+        <div><dt class="label">Role</dt><dd>{p.title}</dd></div>
+        <div><dt class="label">Based in</dt><dd>{p.location}</dd></div>
+        <div><dt class="label">Speaks</dt><dd>Python, Java, SQL</dd></div>
+      </dl>
+      <p class="hand sign">— T.I. Zadid</p>
+    </aside>
+  </div>
+
+  <div class="toolbox" data-tabs>
+    <div class="tabs" role="tablist" aria-label="Skills">
+      {groups.map((g, i) => (
+        <button
+          class="tab" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+          data-tab={i} style={`--tone: var(--${tones[i % tones.length]})`}
+        >{g.label}<sup>{g.items.length}</sup></button>
+      ))}
+    </div>
+    <div class="panels">
+      {groups.map((g, i) => (
+        <ul class="panel" role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== 0} data-panel={i}>
+          {g.items.map((item, j) => <li class="chip skill" style={`--tilt: ${((j * 37) % 9) - 4}deg`}>{item}</li>)}
+        </ul>
+      ))}
+      <p class="hand panel-hint" aria-hidden="true">← pick a drawer</p>
     </div>
   </div>
+
   <ul class="stats">
-    {profile.data.stats.map((stat) => (
-      <li data-reveal>
-        <span class="display num"><span data-count={stat.value}>{stat.value}</span><span class="accent">{stat.suffix}</span></span>
-        <span class="label">{stat.label}</span>
+    {p.stats.map((stat, i) => (
+      <li class:list={['stat', `stat--${i % 3}`]} data-reveal style={`--r0: ${i % 2 ? 6 : -5}deg`}>
+        <Shape name={i % 2 ? 'flower' : 'burst'} class="stat-bg" />
+        <span class="stat-num display"><span data-count={stat.value}>{stat.value}</span>{stat.suffix}</span>
+        <span class="stat-label hand">{stat.label}</span>
       </li>
     ))}
+    <li class="stat stat--2" data-reveal style="--r0: -3deg">
+      <Shape name="spiral" class="stat-bg" />
+      <span class="stat-num display"><span data-count={projects.length}>{projects.length}</span></span>
+      <span class="stat-label hand">Side projects live</span>
+    </li>
   </ul>
 </section>
+<noscript><style>[data-panel] { display: flex !important; } .panel-hint { display: none; }</style></noscript>
 
 <style>
-  .cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
-  .summary { font-size: clamp(1.4rem, 2.7vw, 2.5rem); line-height: 1.22; font-weight: 500; letter-spacing: -0.01em; }
-  .skills li { display: grid; grid-template-columns: 11ch 1fr; gap: 16px; padding-block: 16px; border-top: 1px solid var(--line); align-items: baseline; }
-  .skills li:last-child { border-bottom: 1px solid var(--line); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-top: clamp(56px, 9vw, 128px); }
-  .stats li { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 18px; }
-  .num { font-size: clamp(4rem, 11vw, 10rem); text-transform: none; font-variant-numeric: tabular-nums; }
-  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .summary { font-size: clamp(1.35rem, 2.5vw, 2.35rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
+
+  .card {
+    position: relative; background: var(--navy); color: var(--cream);
+    padding: 26px 24px 22px; border-radius: 6px;
+    box-shadow: 8px 10px 0 var(--ink);
+    transform: rotate(var(--r0));
+    transition: transform 0.5s var(--bounce);
+  }
+  .card:hover { transform: rotate(0deg) scale(1.02); }
+  .tape {
+    position: absolute; left: 50%; top: -14px; width: 110px; height: 28px; translate: -50% 0; rotate: -4deg;
+    background: rgb(242 168 29 / 0.85); mix-blend-mode: multiply;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; border: 2px solid var(--cream); padding: 12px; }
+  .card-head .display { font-size: 1.7rem; line-height: 0.95; }
+  dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--cream); border-top: 0; }
+  dl div { padding: 10px 12px; border-top: 1.5px dashed rgb(251 243 213 / 0.4); }
+  dl div:nth-child(odd) { border-right: 1.5px dashed rgb(251 243 213 / 0.4); }
+  dl div:nth-child(-n + 2) { border-top: 0; }
+  dt { color: rgb(251 243 213 / 0.6); font-size: 0.62rem; }
+  dd { margin: 4px 0 0; font-weight: 600; line-height: 1.2; }
+  .sign { font-size: 1.6rem; margin-top: 14px; text-align: right; color: var(--mustard); }
+
+  .toolbox { margin-top: clamp(56px, 8vw, 112px); display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 56px); align-items: start; }
+  .tabs { display: grid; gap: 8px; }
+  .tab {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 18px;
+    font-family: var(--display); font-weight: 700; font-size: clamp(1rem, 1.6vw, 1.35rem); text-transform: uppercase; letter-spacing: -0.01em;
+    text-align: left; padding: 12px 18px; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface);
+    transition: transform 0.3s var(--bounce), background 0.2s, color 0.2s, box-shadow 0.3s var(--bounce);
+  }
+  .tab sup { font-family: var(--mono); font-size: 0.65rem; }
+  .tab:hover { transform: translateX(6px) rotate(-1deg); }
+  .tab[aria-selected='true'] { background: var(--tone); color: var(--cream); box-shadow: 5px 5px 0 var(--ink); transform: translateX(10px) rotate(-1.5deg); }
+  .tab[style*='mustard'][aria-selected='true'], .tab[style*='cream'][aria-selected='true'] { color: var(--ink); }
+  .panels { position: relative; min-height: 200px; padding: clamp(18px, 3vw, 36px); border: 2px dashed var(--ink); border-radius: var(--radius); }
+  .panel { display: flex; flex-wrap: wrap; gap: 12px; }
+  .panel[hidden] { display: none; }
+  .skill {
+    font-size: clamp(0.8rem, 1.2vw, 1rem); padding: 10px 16px; background: var(--surface); border-width: 2px;
+    transform: rotate(var(--tilt)); color: var(--ink);
+  }
+  .skill:hover { transform: rotate(calc(var(--tilt) * -2)) scale(1.1); }
+  .panel-hint { position: absolute; right: 18px; bottom: 10px; font-size: 1.2rem; color: var(--muted); }
+
+  .stats { display: flex; flex-wrap: wrap; gap: clamp(20px, 4vw, 56px); margin-top: clamp(56px, 8vw, 112px); justify-content: center; }
+  .stat {
+    position: relative; display: grid; place-items: center; text-align: center;
+    width: clamp(170px, 20vw, 260px); aspect-ratio: 1;
+    transform: rotate(var(--r0)); transition: transform 0.6s var(--bounce);
+  }
+  .stat:hover { transform: rotate(calc(var(--r0) * -1)) scale(1.08); }
+  .stat > * { grid-area: 1 / 1; }
+  .stat :global(.stat-bg) { width: 100%; height: 100%; }
+  .stat--0 :global(.stat-bg) { color: var(--red); }
+  .stat--1 :global(.stat-bg) { color: var(--mustard); --flower-core: var(--mustard); }
+  .stat--2 :global(.stat-bg) { color: var(--navy); }
+  .stat-num { font-size: clamp(3rem, 6vw, 5.4rem); z-index: 1; margin-top: -0.3em; font-variant-numeric: tabular-nums; }
+  .stat-label { font-size: clamp(1.1rem, 1.6vw, 1.4rem); z-index: 1; margin-top: 3.2em; max-width: 10ch; }
+  .stat--0 .stat-num, .stat--0 .stat-label { color: var(--cream); }
+  .stat--2 .stat-num { color: var(--red); background: var(--bg); border-radius: 50%; padding: 0 0.12em; }
+  .stat--2 .stat-label { background: var(--bg); padding: 0 6px; border-radius: 6px; }
+
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 1fr; }
+    .card { max-width: 420px; }
+    .toolbox { grid-template-columns: 1fr; }
+    .tabs { display: flex; flex-wrap: wrap; }
+    .tab { padding: 10px 14px; }
+    .tab:hover, .tab[aria-selected='true'] { transform: rotate(-2deg); }
+    .panel-hint { display: none; }
+    .stat { width: min(42vw, 200px); }
+  }
 </style>

@@ -1,7 +1,8 @@
 ---
 name: Ruh
 logo: /logos/ruh.webp
-url: https://www.instagram.com/ruh.bangladesh
+url: ""
+instagram: https://www.instagram.com/ruh.bangladesh
 status: Dhaka, Bangladesh
 blurb: Small-batch, hand-embroidered panjabi for men.
 role: Founder

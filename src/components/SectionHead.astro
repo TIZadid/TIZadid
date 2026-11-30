@@ -1,13 +1,37 @@
 ---
-interface Props { index: string; label: string; title: string }
-const { index, label, title } = Astro.props;
+import Shape from './Shape.astro';
+interface Props { index: string; label: string; title: string; note?: string; tone?: 'light' | 'dark' }
+const { index, label, title, note, tone = 'light' } = Astro.props;
 ---
-<header class="head" data-lines>
-  <p class="label"><span class="accent">{index}</span> / {label}</p>
+<header class:list={['head', tone]} data-lines>
+  <p class="kicker">
+    <span class="num" data-pop>{index}</span>
+    <span class="label">{label}</span>
+  </p>
   <h2 class="display title"><span class="mask"><span>{title}</span></span></h2>
+  {note && (
+    <p class="marker note" data-pop>
+      {note}
+      <Shape name="underline" class="note-line" data-draw />
+    </p>
+  )}
 </header>
 
 <style>
-  .head { display: grid; gap: 18px; margin-bottom: clamp(40px, 6vw, 88px); }
-  .title { font-size: clamp(3rem, 10vw, 9.5rem); }
+  .head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 88px); position: relative; }
+  .kicker { display: flex; align-items: center; gap: 14px; }
+  .num {
+    display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+    background: var(--red); color: var(--cream);
+    font-family: var(--display); font-weight: 800; font-size: 1rem;
+    transform: rotate(-8deg);
+  }
+  .label { color: var(--ink); font-weight: 700; }
+  .title { font-size: clamp(2.6rem, 9vw, 8.5rem); }
+  .note { position: relative; justify-self: start; font-size: clamp(1.3rem, 2.4vw, 2.1rem); transform: rotate(-3deg); margin-left: clamp(0px, 8vw, 140px); margin-top: -4px; }
+  .note-line { position: absolute; left: -4%; right: -4%; bottom: -14px; width: 108%; height: 16px; color: var(--red); }
+  .dark .label { color: var(--cream); }
+  .dark .title { color: var(--cream); }
+  .dark .num { background: var(--mustard); color: var(--ink); }
+  .dark .note, .dark .note-line { color: var(--mustard); }
 </style>
