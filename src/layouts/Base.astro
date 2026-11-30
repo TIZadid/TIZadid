@@ -18,7 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#ebe5d9" />
+    <meta name="theme-color" content="#15110d" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -43,7 +43,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Nav />
     <main><slot /></main>
     <Footer />
-    <div class="cursor" aria-hidden="true"><span></span></div>
     <div class="grain" aria-hidden="true"></div>
     <script>
       import '../scripts/motion.ts';

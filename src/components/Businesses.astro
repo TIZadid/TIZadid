@@ -11,7 +11,7 @@ const cards = await Promise.all(businesses.map(async (b) => ({ b, Content: (awai
   <Shape name="spiral" class="deco deco-spiral" data-spin />
   <Shape name="star" class="deco deco-star" data-spin />
   <div class="section wrap">
-    <SectionHead index="03" label="Ventures" title="Businesses" note="tap a card to flip it" tone="dark" />
+    <SectionHead index="03" label="Ventures" title="Businesses" tone="dark" />
     {cards.length === 0 ? (
       <p class="empty" data-reveal>Entries land here as soon as they are written.</p>
     ) : (
@@ -43,7 +43,7 @@ const cards = await Promise.all(businesses.map(async (b) => ({ b, Content: (awai
                 <div class="prose"><Content /></div>
                 <div class="links">
                   {b.data.url && (
-                    <a class="btn btn--solid" href={b.data.url} target="_blank" rel="noopener" data-cursor="Visit">
+                    <a class="btn btn--solid" href={b.data.url} target="_blank" rel="noopener">
                       Website <Icon name="arrow-up-right" size={14} />
                     </a>
                   )}
@@ -88,17 +88,17 @@ const cards = await Promise.all(businesses.map(async (b) => ({ b, Content: (awai
   .back { transform: rotateY(180deg); background: var(--mustard); }
   .tag { align-self: stretch; display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
   .tag .label { color: var(--ink); font-weight: 700; }
-  .logo { width: clamp(150px, 18vw, 250px); aspect-ratio: 1; object-fit: contain; align-self: center; margin-block: auto; transition: transform 0.8s var(--bounce); }
+  .logo { width: clamp(110px, 11vw, 160px); aspect-ratio: 1; object-fit: contain; align-self: center; transition: transform 0.8s var(--bounce); }
   .slot:hover .logo { transform: rotate(-12deg) scale(1.08); }
   .name { font-size: clamp(2rem, 4vw, 3.4rem); }
-  .blurb { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+  .blurb { font-size: clamp(1.15rem, 1.5vw, 1.35rem); font-weight: 600; line-height: 1.3; }
   .specs { margin: 0; align-self: stretch; display: grid; grid-template-columns: 1.4fr 1fr; border: 2px solid var(--ink); }
   .specs div { padding: 10px 12px; }
   .specs div + div { border-left: 2px solid var(--ink); }
   .specs dt { font-size: 0.6rem; color: var(--muted); }
   .specs dd { margin: 2px 0 0; font-weight: 700; line-height: 1.15; }
   .specs .hand { font-size: 1.3rem; color: var(--red); }
-  .prose { font-size: 1.08rem; line-height: 1.5; flex: 1; }
+  .prose { font-size: clamp(1.2rem, 1.7vw, 1.55rem); line-height: 1.4; font-weight: 500; flex: 1; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; }
   .turn {
     margin-top: auto; display: inline-flex; gap: 8px; align-items: center; color: var(--ink); font-weight: 700;

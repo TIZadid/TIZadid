@@ -10,7 +10,7 @@ const numeric = (value: string) => /^\d+$/.test(value);
 const tilts = [-4, 3, -2.5];
 ---
 <section class="section wrap" id="off-duty">
-  <SectionHead index="05" label="Off duty" title="Away from the keyboard" note="go on, toss them around" />
+  <SectionHead index="05" label="Off duty" title="Away from the keyboard" />
   <div class="board" data-board-bounds>
     <Shape name="squiggle" class="board-squiggle" data-draw />
     {items.map(({ h, Content }, i) => (
@@ -49,18 +49,18 @@ const tilts = [-4, 3, -2.5];
   .board { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 40px); padding-block: 20px; }
   .board-squiggle { position: absolute; width: 60%; left: 20%; top: 46%; color: var(--mustard); z-index: 0; pointer-events: none; }
   .note {
-    --fg: var(--ink); --sub: var(--muted); --card: var(--surface);
+    --fg: var(--text); --sub: var(--muted); --card: var(--surface);
     position: relative; z-index: 1;
     display: grid; grid-template-rows: auto auto 1fr auto; gap: 22px;
     padding: clamp(22px, 2.4vw, 32px) clamp(18px, 2vw, 28px);
     background: var(--card); color: var(--fg);
     border: 2.5px solid var(--ink); border-radius: 6px;
-    box-shadow: 8px 10px 0 rgb(22 19 16 / 0.85);
+    box-shadow: 8px 10px 0 var(--edge);
     transform: rotate(var(--r0));
     touch-action: pan-y;
   }
   .note--0 { --card: var(--red); --fg: var(--cream); --sub: rgb(251 243 213 / 0.8); }
-  .note--1 { --card: var(--cream); }
+  .note--1 { --card: var(--cream); --fg: var(--ink); --sub: #6d665b; }
   .note--2 { --card: var(--navy); --fg: var(--cream); --sub: rgb(251 243 213 / 0.75); }
   .tape {
     position: absolute; left: 50%; top: -16px; width: 120px; height: 30px; translate: -50% 0; rotate: 3deg;
@@ -77,13 +77,13 @@ const tilts = [-4, 3, -2.5];
   .unit { font-size: clamp(1.3rem, 2vw, 1.8rem); color: var(--mustard); transform: rotate(-4deg); margin-top: 6px; }
   .note--1 .unit { color: var(--red); }
   .title { font-size: clamp(1.4rem, 2.2vw, 2rem); margin-bottom: 8px; }
-  .prose { max-width: 38ch; font-size: 0.98rem; }
+  .prose { max-width: 38ch; font-size: clamp(1.02rem, 1.2vw, 1.12rem); }
   .bottom { display: flex; flex-wrap: wrap; gap: 12px; }
   .note--0 .btn, .note--2 .btn { box-shadow: 4px 4px 0 var(--ink); }
 
   @media (hover: hover) and (pointer: fine) {
     .note { cursor: grab; transition: box-shadow 0.3s var(--bounce); }
-    .note:hover { box-shadow: 12px 16px 0 rgb(22 19 16 / 0.85); }
+    .note:hover { box-shadow: 12px 16px 0 var(--edge); }
   }
   @media (max-width: 900px) {
     .board { grid-template-columns: 1fr; gap: 36px; }

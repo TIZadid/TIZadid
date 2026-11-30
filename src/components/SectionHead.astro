@@ -26,7 +26,7 @@ const { index, label, title, note, tone = 'light' } = Astro.props;
     font-family: var(--display); font-weight: 800; font-size: 1rem;
     transform: rotate(-8deg);
   }
-  .label { color: var(--ink); font-weight: 700; }
+  .label { color: var(--text); font-weight: 700; }
   .title { font-size: clamp(2.6rem, 9vw, 8.5rem); }
   .note { position: relative; justify-self: start; font-size: clamp(1.3rem, 2.4vw, 2.1rem); transform: rotate(-3deg); margin-left: clamp(0px, 8vw, 140px); margin-top: -4px; }
   .note-line { position: absolute; left: -4%; right: -4%; bottom: -14px; width: 108%; height: 16px; color: var(--red); }

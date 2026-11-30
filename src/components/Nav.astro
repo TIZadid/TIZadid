@@ -40,9 +40,9 @@ const tones = ['red', 'mustard', 'navy', 'maroon', 'ink'];
     position: fixed; inset: 14px var(--gutter) auto; z-index: 60;
     display: flex; align-items: center; gap: 24px;
     padding: 8px 10px 8px 8px;
-    background: rgb(245 241 232 / 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 2px solid var(--ink); border-radius: 999px;
-    box-shadow: 4px 4px 0 var(--ink);
+    background: rgb(34 28 23 / 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 2px solid var(--edge); border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--red);
     transition: transform 0.6s var(--ease);
   }
   .nav:global(.is-hidden) { transform: translateY(-160%); }
@@ -53,7 +53,7 @@ const tones = ['red', 'mustard', 'navy', 'maroon', 'ink'];
     font-family: var(--display); font-weight: 900; font-size: 0.82rem; letter-spacing: -0.04em;
     transition: transform 0.5s var(--bounce), background 0.3s;
   }
-  .mark:hover { transform: rotate(-20deg); background: var(--ink); }
+  .mark:hover { transform: rotate(-20deg); background: var(--cream); color: var(--red); }
   .links { display: flex; gap: 6px; margin-left: auto; }
   .link {
     position: relative; padding: 10px 14px;
@@ -62,12 +62,12 @@ const tones = ['red', 'mustard', 'navy', 'maroon', 'ink'];
   .link-line { position: absolute; left: 10px; right: 10px; bottom: 2px; width: calc(100% - 20px); height: 10px; color: var(--red); }
   .link-line :global(path) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.5s var(--ease); }
   .link:hover .link-line :global(path), .link:focus-visible .link-line :global(path) { stroke-dashoffset: 0; }
-  .clock { display: inline-flex; align-items: center; gap: 8px; min-width: 15ch; justify-content: flex-end; padding-right: 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .clock { display: inline-flex; align-items: center; gap: 8px; min-width: 15ch; justify-content: flex-end; padding-right: 10px; color: var(--text); font-variant-numeric: tabular-nums; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #2fae5b; box-shadow: 0 0 0 0 rgb(47 174 91 / 0.6); animation: ping 2s infinite; }
   @keyframes ping { 70% { box-shadow: 0 0 0 8px rgb(47 174 91 / 0); } 100% { box-shadow: 0 0 0 0 rgb(47 174 91 / 0); } }
   .toggle {
     display: none; margin-left: auto; padding: 10px 18px; border-radius: 999px;
-    background: var(--ink); color: var(--cream);
+    background: var(--cream); color: var(--ink);
     font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
   }
 

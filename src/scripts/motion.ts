@@ -10,7 +10,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const EASE = 'expo.out';
-const MAX_SPAWNED = 24;
 
 const $$ = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(selector));
@@ -18,7 +17,6 @@ const rand = gsap.utils.random;
 
 let lenis: Lenis | undefined;
 let raf: ((time: number) => void) | undefined;
-let tickerFn: (() => void) | undefined;
 let page: AbortController | undefined;
 let clock: number | undefined;
 let draggables: Draggable[] = [];
@@ -148,11 +146,10 @@ function bindPeeks(signal: AbortSignal) {
   );
 }
 
-/** Stickers in the hero: drag them, toss them, tap empty space to make more. */
-function bindStickers(signal: AbortSignal) {
+/** Stickers in the hero: drag them and toss them. */
+function bindStickers() {
   const board = document.querySelector<HTMLElement>('[data-board]');
   if (!board) return;
-  const layer = board.querySelector<HTMLElement>('.stickers') ?? board;
 
   const makeDraggable = (el: HTMLElement) => {
     const [d] = Draggable.create(el, {
@@ -168,33 +165,6 @@ function bindStickers(signal: AbortSignal) {
   };
 
   $$('[data-drag]', board).forEach(makeDraggable);
-
-  const template = board.querySelector<HTMLTemplateElement>('template[data-spawn]');
-  if (!template) return;
-  const shapes = Array.from(template.content.children);
-  const spawned: HTMLElement[] = [];
-
-  board.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a, button, [data-drag], .spawned')) return;
-    const size = rand(48, 112, 1);
-    const box = board.getBoundingClientRect();
-    const piece = document.createElement('div');
-    piece.className = 'spawned';
-    piece.setAttribute('aria-hidden', 'true');
-    piece.style.setProperty('--size', `${size}px`);
-    piece.style.left = `${e.clientX - box.left - size / 2}px`;
-    piece.style.top = `${e.clientY - box.top - size / 2}px`;
-    piece.append(shapes[Math.floor(Math.random() * shapes.length)].cloneNode(true));
-    layer.append(piece);
-    spawned.push(piece);
-    if (!reduced) gsap.fromTo(piece, { scale: 0, rotation: rand(-120, 120) }, { scale: 1, rotation: rand(-25, 25), duration: 1, ease: 'elastic.out(1, 0.45)' });
-    makeDraggable(piece);
-
-    if (spawned.length > MAX_SPAWNED) {
-      const old = spawned.shift();
-      if (old) gsap.to(old, { scale: 0, duration: 0.3, ease: 'back.in(2)', onComplete: () => old.remove() });
-    }
-  }, { signal });
 }
 
 /* =====================================================================
@@ -316,34 +286,6 @@ function reveals() {
   if (spiral) gsap.to(spiral, { rotation: 540, ease: 'none', scrollTrigger: { trigger: '[data-board]', start: 'top top', end: 'bottom top', scrub: 1 } });
 }
 
-/** Ticker rows that drift on their own and speed up (and reverse) with the scroll. */
-function tickers() {
-  const rows = $$('[data-ticker]').map((el) => ({
-    track: el.querySelector<HTMLElement>('.track'),
-    dir: Number(el.dataset.ticker) || 1,
-    x: 0,
-  })).filter((r) => r.track);
-  if (!rows.length) return;
-  let boost = 0;
-  let scrollDir = 1;
-  lenis?.on('scroll', (l: Lenis) => {
-    boost = Math.min(Math.abs(l.velocity) * 0.5, 24);
-    if (l.direction) scrollDir = l.direction;
-  });
-  tickerFn = () => {
-    rows.forEach((row) => {
-      const half = row.track!.scrollWidth / 2;
-      if (!half) return;
-      row.x -= (0.9 + boost) * row.dir * scrollDir;
-      if (row.x <= -half) row.x += half;
-      if (row.x > 0) row.x -= half;
-      gsap.set(row.track, { x: row.x });
-    });
-    boost *= 0.93;
-  };
-  gsap.ticker.add(tickerFn);
-}
-
 function navOnScroll() {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (!nav) return;
@@ -373,29 +315,6 @@ function dragCards() {
 
 function pointerEffects(signal: AbortSignal) {
   if (!finePointer) return;
-
-  const cursor = document.querySelector<HTMLElement>('.cursor');
-  if (cursor) {
-    const label = cursor.querySelector('span');
-    const x = gsap.quickTo(cursor, 'x', { duration: 0.3, ease: 'power3' });
-    const y = gsap.quickTo(cursor, 'y', { duration: 0.3, ease: 'power3' });
-    window.addEventListener('pointermove', (e) => {
-      cursor.classList.add('is-on');
-      x(e.clientX);
-      y(e.clientY);
-    }, { signal });
-    document.addEventListener('pointerover', (e) => {
-      const target = e.target as Element;
-      const labelled = target.closest<HTMLElement>('[data-cursor]');
-      const grab = !labelled && target.closest('[data-drag], .spawned, [data-drag-card]') && !target.closest('a, button');
-      const link = target.closest('a, button, summary, label, input, [data-flip]');
-      cursor.classList.toggle('is-label', !!labelled);
-      cursor.classList.toggle('is-grab', !!grab);
-      cursor.classList.toggle('is-link', !labelled && !grab && !!link);
-      if (label) label.textContent = labelled?.dataset.cursor ?? (grab ? 'drag' : '');
-    }, { signal });
-    document.documentElement.addEventListener('pointerleave', () => cursor.classList.remove('is-on'), { signal });
-  }
 
   // Magnetic elements drift toward the pointer.
   $$('[data-magnetic]').forEach((el) => {
@@ -436,12 +355,11 @@ function init() {
   bindTabs(page.signal);
   bindFlips(page.signal);
   bindPeeks(page.signal);
-  bindStickers(page.signal);
+  bindStickers();
   if (reduced) return;
 
   smoothScroll();
   navOnScroll();
-  tickers();
   dragCards();
   pointerEffects(page.signal);
   preloader().then(reveals);
@@ -454,7 +372,6 @@ function destroy() {
   draggables = [];
   ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
   if (raf) gsap.ticker.remove(raf);
-  if (tickerFn) gsap.ticker.remove(tickerFn);
   lenis?.destroy();
   lenis = undefined;
 }

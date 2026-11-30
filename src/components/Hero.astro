@@ -25,10 +25,6 @@ const years = p.stats[0];
     ))}
   </h1>
 
-  <p class="marker note" data-pop aria-hidden="true">
-    hi, that's me!
-    <Shape name="arrow-curl" class="note-arrow" data-draw />
-  </p>
 
   <!-- Stickers: drag them around. -->
   <div class="stickers" aria-hidden="true">
@@ -41,27 +37,10 @@ const years = p.stats[0];
     <div class="sticker s-flower" data-drag data-pop><Shape name="flower" /></div>
     <div class="sticker s-star" data-drag data-pop><Shape name="star" /></div>
     <div class="sticker s-ball" data-drag data-pop><Shape name="ball" /></div>
-    <div class="sticker s-stamp" data-drag data-pop>
-      <span class="label">TIZ—001</span>
-      <strong>DHAKA<br />BD</strong>
-      <span class="label">Backend dept.</span>
-    </div>
   </div>
-
-  <template data-spawn>
-    <Shape name="star" style="color: var(--red)" />
-    <Shape name="flower" style="color: var(--mustard)" />
-    <Shape name="star" style="color: var(--navy)" />
-    <Shape name="flower" style="color: var(--maroon)" />
-    <Shape name="burst" style="color: var(--mustard)" />
-    <Shape name="ring" style="color: var(--red)" />
-    <Shape name="squiggle" style="color: var(--navy)" />
-    <Shape name="ball" style="color: var(--ink)" />
-  </template>
 
   <div class="foot" data-reveal>
     <p class="tagline">{p.tagline}</p>
-    <p class="hand hint"><span>psst. drag the stickers,<br />or tap anywhere to make more</span></p>
     <a class="btn btn--solid" href="/cv" data-magnetic><Icon name="file-text" size={14} />Grab my CV</a>
     <a class="spin" href="#profile" aria-label="Scroll to profile" data-magnetic>
       <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -79,11 +58,10 @@ const years = p.stats[0];
     display: grid; grid-template-rows: auto 1fr auto; gap: 20px;
     padding-top: 100px; padding-bottom: 28px;
     position: relative; isolation: isolate;
-    cursor: crosshair;
   }
   .hero :is(a, button, .sticker) { cursor: pointer; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 40px; justify-content: space-between; border-top: 2px solid var(--ink); padding-top: 12px; }
-  .meta .label { color: var(--ink); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 40px; justify-content: space-between; border-top: 2px solid var(--edge); padding-top: 12px; }
+  .meta .label { color: var(--text); }
   .loc { display: inline-flex; gap: 6px; align-items: center; }
 
   .name {
@@ -99,24 +77,18 @@ const years = p.stats[0];
     position: absolute; z-index: -1; left: -0.12em; top: 0.08em; width: 1.25em; height: 0.92em;
     background: var(--red); transform-origin: left;
   }
-  .dot { color: var(--ink); }
-
-  .note {
-    position: absolute; z-index: 4; left: 71%; top: 47%;
-    font-size: clamp(1.4rem, 2.6vw, 2.4rem); transform: rotate(-8deg);
-  }
-  .note-arrow { position: absolute; width: 1.7em; left: -1.5em; top: 0.7em; color: var(--red); transform: rotate(80deg) scaleX(-1); }
+  .dot { color: var(--text); }
 
   .stickers { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
   .sticker {
     position: absolute; pointer-events: auto; touch-action: none; user-select: none;
-    filter: drop-shadow(3px 4px 0 rgb(22 19 16 / 0.18));
+    filter: drop-shadow(3px 4px 0 rgb(0 0 0 / 0.55));
     transition: filter 0.3s;
   }
-  .sticker:hover { filter: drop-shadow(6px 9px 0 rgb(22 19 16 / 0.22)); }
+  .sticker:hover { filter: drop-shadow(6px 9px 0 rgb(0 0 0 / 0.6)); }
   .sticker :global(svg) { width: 100%; height: auto; }
   .s-spiral { width: clamp(120px, 17vw, 250px); left: 79%; top: 13%; color: var(--mustard); }
-  .s-blob { width: clamp(100px, 12vw, 190px); left: 82%; top: 60%; color: var(--maroon); }
+  .s-blob { width: clamp(100px, 12vw, 190px); left: 82%; top: 60%; color: var(--maroon); --blob-line: var(--mustard); }
   .s-burst { width: clamp(110px, 12vw, 180px); left: 1%; top: 41%; color: var(--mustard); display: grid; place-items: center; }
   .s-burst > :global(svg) { grid-area: 1 / 1; }
   .burst-text {
@@ -125,28 +97,15 @@ const years = p.stats[0];
     transform: rotate(-10deg);
   }
   .burst-text small { font-family: var(--mono); font-weight: 700; font-size: 0.3em; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px; line-height: 1.2; }
-  .s-flower { width: clamp(56px, 6vw, 92px); left: 68%; top: 72%; color: var(--navy); }
+  .s-flower { width: clamp(56px, 6vw, 92px); left: 68%; top: 72%; color: var(--cream); --flower-core: var(--red); }
   .s-star { width: clamp(40px, 4vw, 66px); left: 63%; top: 25%; color: var(--red); }
   .s-ball { width: clamp(52px, 5vw, 80px); left: 93%; top: 47%; color: var(--ink); }
-  .s-stamp {
-    left: 67%; top: 12%; display: grid; gap: 4px; justify-items: center; text-align: center;
-    padding: 12px 14px; border: 2.5px solid var(--red); border-radius: 8px; color: var(--red);
-    outline: 1.5px solid var(--red); outline-offset: -7px;
-    transform: rotate(9deg); background: rgb(245 241 232 / 0.6);
-    font-family: var(--display); font-size: clamp(0.9rem, 1.4vw, 1.3rem); line-height: 0.95;
-  }
-  .s-stamp .label { color: var(--red); font-size: 0.6rem; }
-
-  :global(.spawned) { position: absolute; z-index: 1; pointer-events: auto; touch-action: none; width: var(--size, 70px); cursor: grab; }
-  :global(.spawned svg) { width: 100%; height: auto; overflow: visible; }
-
-  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; border-top: 2px solid var(--ink); padding-top: 18px; position: relative; z-index: 2; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; border-top: 2px solid var(--edge); padding-top: 18px; position: relative; z-index: 2; }
   .tagline { max-width: 30ch; font-size: clamp(1.1rem, 1.7vw, 1.5rem); line-height: 1.25; font-weight: 600; margin-right: auto; }
-  .hint { font-size: 1.25rem; color: var(--muted); transform: rotate(-3deg); }
   .spin { position: relative; display: grid; place-items: center; width: 108px; height: 108px; flex: none; }
   .spin svg[viewBox='0 0 120 120'] { position: absolute; inset: 0; width: 100%; height: 100%; animation: rotate 14s linear infinite; }
   .spin:hover svg[viewBox='0 0 120 120'] { animation-duration: 3s; }
-  .spin text { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; fill: var(--ink); }
+  .spin text { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; fill: var(--text); }
   .spin > :global(svg:last-child) { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--red); color: var(--cream); }
   @keyframes rotate { to { transform: rotate(360deg); } }
 
@@ -154,16 +113,12 @@ const years = p.stats[0];
     .hero { padding-top: 88px; }
     .w1 { padding-left: 0.3em; }
     .name { font-size: 19.5vw; }
-    .note-arrow { display: none; }
-    .note { left: auto; right: 14px; top: auto; bottom: 200px; }
     .s-spiral { left: 60%; top: 11%; }
     .s-blob { left: 4%; top: 66%; }
     .s-burst { left: 62%; top: 60%; }
-    .s-stamp { display: none; }
     .s-flower { left: 84%; top: 44%; }
     .s-star { left: 46%; top: 70%; }
     .s-ball { left: 80%; top: 30%; }
-    .hint { display: none; }
     .spin { display: none; }
   }
 </style>
