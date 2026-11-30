@@ -72,15 +72,15 @@ const cards = await Promise.all(businesses.map(async (b) => ({ b, Content: (awai
   .deco-spiral { width: clamp(160px, 22vw, 340px); right: -60px; top: 60px; color: var(--red); opacity: 0.6; }
   .deco-star { width: clamp(50px, 6vw, 90px); left: 4%; bottom: 80px; color: var(--mustard); }
   .empty { font-size: clamp(1.3rem, 2.4vw, 2.2rem); font-weight: 500; max-width: 24ch; line-height: 1.2; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(28px, 4vw, 56px); position: relative; z-index: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 480px)); justify-content: center; gap: clamp(28px, 4vw, 56px); position: relative; z-index: 1; }
   .slot { transform: rotate(var(--r0)); perspective: 1600px; }
 
   .flip { display: grid; transform-style: preserve-3d; transition: transform 0.9s var(--bounce); cursor: pointer; }
   .flip:global(.is-flipped) { transform: rotateY(180deg); }
   .slot:hover .flip:not(:global(.is-flipped)) { transform: rotateY(-8deg) rotateX(3deg); }
   .face {
-    grid-area: 1 / 1; display: flex; flex-direction: column; gap: 16px; align-items: flex-start;
-    padding: clamp(20px, 2.6vw, 32px); border-radius: var(--radius);
+    grid-area: 1 / 1; display: flex; flex-direction: column; gap: 14px; align-items: flex-start;
+    padding: clamp(18px, 2vw, 26px); border-radius: var(--radius);
     background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink);
     box-shadow: 10px 12px 0 rgb(0 0 0 / 0.35);
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -88,9 +88,9 @@ const cards = await Promise.all(businesses.map(async (b) => ({ b, Content: (awai
   .back { transform: rotateY(180deg); background: var(--mustard); }
   .tag { align-self: stretch; display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
   .tag .label { color: var(--ink); font-weight: 700; }
-  .logo { width: clamp(110px, 11vw, 160px); aspect-ratio: 1; object-fit: contain; align-self: center; transition: transform 0.8s var(--bounce); }
+  .logo { width: clamp(96px, 9vw, 130px); height: auto; aspect-ratio: 1; object-fit: contain; align-self: center; transition: transform 0.8s var(--bounce); }
   .slot:hover .logo { transform: rotate(-12deg) scale(1.08); }
-  .name { font-size: clamp(2rem, 4vw, 3.4rem); }
+  .name { font-size: clamp(1.8rem, 3vw, 2.6rem); }
   .blurb { font-size: clamp(1.15rem, 1.5vw, 1.35rem); font-weight: 600; line-height: 1.3; }
   .specs { margin: 0; align-self: stretch; display: grid; grid-template-columns: 1.4fr 1fr; border: 2px solid var(--ink); }
   .specs div { padding: 10px 12px; }
@@ -98,7 +98,7 @@ const cards = await Promise.all(businesses.map(async (b) => ({ b, Content: (awai
   .specs dt { font-size: 0.6rem; color: var(--muted); }
   .specs dd { margin: 2px 0 0; font-weight: 700; line-height: 1.15; }
   .specs .hand { font-size: 1.3rem; color: var(--red); }
-  .prose { font-size: clamp(1.2rem, 1.7vw, 1.55rem); line-height: 1.4; font-weight: 500; flex: 1; }
+  .prose { font-size: clamp(1.1rem, 1.35vw, 1.3rem); line-height: 1.4; font-weight: 500; flex: 1; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; }
   .turn {
     margin-top: auto; display: inline-flex; gap: 8px; align-items: center; color: var(--ink); font-weight: 700;
