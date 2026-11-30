@@ -1,7 +1,6 @@
 @import '@fontsource-variable/unbounded';
 @import '@fontsource-variable/bricolage-grotesque/opsz.css';
-@import '@fontsource/space-mono/400.css';
-@import '@fontsource/space-mono/700.css';
+@import '@fontsource-variable/martian-mono';
 @import '@fontsource/permanent-marker';
 @import '@fontsource/gochi-hand';
 
@@ -25,7 +24,7 @@
 
   --sans: 'Bricolage Grotesque Variable', 'Avenir Next', system-ui, sans-serif;
   --display: 'Unbounded Variable', 'Arial Black', system-ui, sans-serif;
-  --mono: 'Space Mono', ui-monospace, Menlo, monospace;
+  --mono: 'Martian Mono Variable', ui-monospace, Menlo, monospace;
   --marker: 'Permanent Marker', 'Comic Sans MS', cursive;
   --hand: 'Gochi Hand', 'Comic Sans MS', cursive;
 

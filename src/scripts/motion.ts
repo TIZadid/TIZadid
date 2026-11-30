@@ -167,12 +167,40 @@ function bindStickers() {
   $$('[data-drag]', board).forEach(makeDraggable);
 }
 
+/** Links to a section on this page scroll there and leave room for the fixed nav. */
+const NAV_OFFSET = -100;
+function bindAnchors(signal: AbortSignal) {
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.pathname !== location.pathname || !url.hash) return;
+    const target = url.hash === '#top' ? document.body : document.querySelector<HTMLElement>(url.hash);
+    if (!target) return;
+    e.preventDefault();
+    history.replaceState(history.state, '', url.hash);
+    if (lenis) lenis.scrollTo(target, { offset: url.hash === '#top' ? 0 : NAV_OFFSET, duration: 1.2 });
+    else window.scrollTo({ top: target.getBoundingClientRect().top + scrollY + (url.hash === '#top' ? 0 : NAV_OFFSET) });
+  }, { signal, capture: true });
+}
+
+/** Arriving from another page with a #section: land below the nav, not under it. */
+function jumpToHash() {
+  const target = location.hash.length > 1 ? document.querySelector<HTMLElement>(location.hash) : null;
+  if (!target) return;
+  requestAnimationFrame(() => {
+    const top = target.getBoundingClientRect().top + scrollY + NAV_OFFSET;
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo({ top });
+  });
+}
+
 /* =====================================================================
    Motion
    ===================================================================== */
 
 function smoothScroll() {
-  lenis = new Lenis({ anchors: true, lerp: 0.11 });
+  lenis = new Lenis({ lerp: 0.11 });
   lenis.on('scroll', ScrollTrigger.update);
   raf = (time) => lenis?.raf(time * 1000);
   gsap.ticker.add(raf);
@@ -286,16 +314,6 @@ function reveals() {
   if (spiral) gsap.to(spiral, { rotation: 540, ease: 'none', scrollTrigger: { trigger: '[data-board]', start: 'top top', end: 'bottom top', scrub: 1 } });
 }
 
-function navOnScroll() {
-  const nav = document.querySelector<HTMLElement>('[data-nav]');
-  if (!nav) return;
-  ScrollTrigger.create({
-    start: 140, end: 'max',
-    onUpdate: (self) => nav.classList.toggle('is-hidden', self.direction === 1),
-    onLeaveBack: () => nav.classList.remove('is-hidden'),
-  });
-}
-
 /** Off-duty cards can be picked up and tossed around (desktop only, so phones can still scroll). */
 function dragCards() {
   if (!finePointer) return;
@@ -356,12 +374,13 @@ function init() {
   bindFlips(page.signal);
   bindPeeks(page.signal);
   bindStickers();
-  if (reduced) return;
+  bindAnchors(page.signal);
+  if (reduced) { jumpToHash(); return; }
 
   smoothScroll();
-  navOnScroll();
   dragCards();
   pointerEffects(page.signal);
+  jumpToHash();
   preloader().then(reveals);
 }
 
