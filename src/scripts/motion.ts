@@ -20,6 +20,7 @@ let raf: ((time: number) => void) | undefined;
 let page: AbortController | undefined;
 let clock: number | undefined;
 let draggables: Draggable[] = [];
+let closeMenu: (() => void) | undefined;
 
 /* =====================================================================
    Always-on behaviour: works with reduced motion too.
@@ -43,6 +44,7 @@ function bindMenu(signal: AbortSignal) {
     if (open) lenis?.stop();
     else lenis?.start();
   };
+  closeMenu = () => set(false);
   toggle.addEventListener('click', () => set(!menu.classList.contains('is-open')), { signal });
   $$('[data-menu-link]').forEach((a) => a.addEventListener('click', () => set(false), { signal }));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false), { signal });
@@ -178,8 +180,10 @@ function bindAnchors(signal: AbortSignal) {
     const target = url.hash === '#top' ? document.body : document.querySelector<HTMLElement>(url.hash);
     if (!target) return;
     e.preventDefault();
+    // The open menu pauses scrolling, so close it before moving.
+    closeMenu?.();
     history.replaceState(history.state, '', url.hash);
-    if (lenis) lenis.scrollTo(target, { offset: url.hash === '#top' ? 0 : NAV_OFFSET, duration: 1.2 });
+    if (lenis) lenis.scrollTo(target, { offset: url.hash === '#top' ? 0 : NAV_OFFSET, duration: 1.2, force: true });
     else window.scrollTo({ top: target.getBoundingClientRect().top + scrollY + (url.hash === '#top' ? 0 : NAV_OFFSET) });
   }, { signal, capture: true });
 }

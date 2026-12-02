@@ -82,7 +82,7 @@ const tones = ['red', 'mustard', 'navy', 'maroon', 'ink'];
   .menu:global(.is-open) { clip-path: circle(150% at calc(100% - 60px) 40px); visibility: visible; transition: clip-path 0.8s var(--ease); }
   .menu-spiral { position: absolute; width: 70vw; right: -20vw; top: 6vh; color: var(--red); opacity: 0.35; }
   .menu nav { display: grid; gap: 4px; position: relative; }
-  .menu a { font-size: clamp(2.6rem, 13vw, 5rem); display: flex; align-items: baseline; gap: 14px; transition: color 0.2s, transform 0.3s var(--bounce); }
+  .menu a { font-size: clamp(1.9rem, 9vw, 3.6rem); max-width: 100%; overflow-wrap: anywhere; display: flex; align-items: baseline; gap: 14px; transition: color 0.2s, transform 0.3s var(--bounce); }
   .menu a:hover, .menu a:active { color: var(--tone); transform: translateX(10px) rotate(-2deg); }
   .menu .label { color: var(--ink); }
   .menu-note { position: absolute; top: 120px; left: var(--gutter); font-size: 2rem; transform: rotate(-6deg); }
